@@ -177,6 +177,77 @@ function hit(x,y){
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
 function dismiss(){$('groupHint').hidden=true;chosen=null;$('popup').hidden=true;document.querySelector('.item.chosen')?.classList.remove('chosen');requestDraw()}
 function popup(){$('groupHint').hidden=true;const pop=$('popup');pop.replaceChildren();pop.hidden=false;const close=node('button','×');close.setAttribute('aria-label','닫기');close.onclick=dismiss;pop.append(close);return pop}
+const naverPlaceByRoad = {
+  "대덕구|갑천도시고속도로|1084": "1735480556",
+  "대덕구|동서대로|1811": "1076273074",
+  "대덕구|산업단지로|107": "30938813",
+  "대덕구|산업단지로|112": "20302211",
+  "대덕구|신탄진로756번길|2": "13217066",
+  "대덕구|신탄진로|383": "2033725942",
+  "대덕구|신탄진로|386": "1896895303",
+  "대덕구|신탄진로|519": "13222947",
+  "대덕구|신탄진로|533": "33687473",
+  "대덕구|아리랑로|135": "20301343",
+  "대덕구|아리랑로|73": "13277334",
+  "대덕구|오정로|53": "20302054",
+  "대덕구|한밭대로|1036": "13277339",
+  "대덕구|한밭대로|1180": "1822898701",
+  "동구|계족로|126": "1091723606",
+  "동구|대전로|264": "1395432014",
+  "동구|대전로|287": "13285663",
+  "동구|동대전로|118": "13219982",
+  "동구|동대전로|253": "2024504915",
+  "동구|동서대로|1627": "1197939556",
+  "동구|동서대로|1664": "1890537780",
+  "동구|산내로|562": "13207398",
+  "동구|새울로|38": "13189759",
+  "동구|우암로|247": "13189768",
+  "동구|우암로|316": "950308570",
+  "동구|우암로|365": "1785976030",
+  "동구|은어송로|38": "13314239",
+  "동구|중앙로|280": "1454077794",
+  "서구|계룡로|344": "20302368",
+  "서구|계백로|1176": "1642071934",
+  "서구|괴정로|113": "36997929",
+  "서구|구봉로|208": "1260400926",
+  "서구|대덕대로|384": "13186834",
+  "서구|동서대로|1068": "20301375",
+  "서구|배재로|210": "1988927024",
+  "서구|유등로|659": "1899817592",
+  "유성구|계백로|139": "13278081",
+  "유성구|계백로|324": "1031656935",
+  "유성구|계백로|87": "13314318",
+  "유성구|대덕대로|938": "2018214721",
+  "유성구|유성대로654번길|1": "35608388",
+  "유성구|유성대로654번길|32": "13278075",
+  "유성구|유성대로|1495": "1466979671",
+  "유성구|유성대로|1647": "2032031022",
+  "유성구|테크노중앙로|139": "20300436",
+  "유성구|학하서로|111": "515825242",
+  "유성구|현충원로|177": "13186838",
+  "유성구|현충원로|201": "2024352874",
+  "중구|계룡로|756": "20301338",
+  "중구|대전천서로|757": "20302117",
+  "중구|대종로|103": "1117905922",
+  "중구|대종로|166": "13270826",
+  "중구|대흥로|80": "20300675",
+  "중구|동서대로|1183": "1218083233",
+  "중구|문화로|35": "13278201",
+  "중구|보문로|117": "1963260748",
+  "중구|보문산로|353": "1510217949",
+  "중구|보문산로|86": "358789830",
+  "동구|대전로|292": "1790828586",
+  "대덕구|동서대로|1787": "2014594922",
+  "대덕구|한밭대로|1186": "1080337760",
+  "동구|삼정로|418": "13189561",
+  "동구|옥천로|355-3": "1032877860",
+  "동구|새울로|22": "16017505",
+  "서구|계룡로|202": "1425980143",
+  "서구|도솔5길|5": "13221880",
+  "서구|변동로|114": "1198910221",
+  "유성구|월드컵대로289번길|42": "15942554",
+  "중구|문화로|97": "1209847444"
+};
 function showPlace(m,pan){chosen=m;if(pan&&m.x!==null){center=[m.x,m.y];zoom=17}requestDraw();
   document.querySelector('.item.chosen')?.classList.remove('chosen');$('m-'+m.id)?.classList.add('chosen');
   const p=popup();p.append(node('span','캐시백 '+cashStates[m.cash].label,'cash-tag '+m.cash),node('small',m.industry||m.cat),node('strong',m.name),node('p',m.addr));if(m.originalName)p.append(node('p','결제 가맹점명 · '+m.originalName));if(m.estimate)p.append(node('p','대략 위치 · '+m.estimate));if(m.x===null)p.append(node('p','위치 좌표 미확인'));
@@ -187,9 +258,16 @@ function showPlace(m,pan){chosen=m;if(pan&&m.x!==null){center=[m.x,m.y];zoom=17}
   if(m.cat==='주유소'){
     p.append(fuelLine(m));
     const station=fuelStations[m.fuelId];
-    if(station){const ref=node('a','오일나우 유가 확인 ↗');ref.href='https://www.oilnow.co.kr'+station.path;ref.target='_blank';ref.rel='noopener';p.append(ref,document.createTextNode(' · '));}
+    if(station){const ref=node('a','오일나우 유가 확인 ↗');ref.href='https://www.oilnow.co.kr'+station.path;ref.target='_blank';ref.rel='noopener';p.append(ref);}
   }
-  const link=node('a','네이버지도에서 검색 ↗');link.href='https://map.naver.com/p/search/'+encodeURIComponent(m.addr+' '+m.name);link.target='_blank';link.rel='noopener';p.append(link);
+  const placeId=naverPlaceByRoad[stationRoad(m.addr)];
+  if(placeId){
+    const link=node('a','네이버지도에서 보기 ↗');
+    link.href='https://m.place.naver.com/place/'+placeId+'/home';
+    link.target='_blank';link.rel='noopener';
+    if(p.lastElementChild?.tagName==='A')p.append(document.createTextNode(' · '));
+    p.append(link);
+  }
 }
 let visibleItems=[];
 function appendPage(){const el=$('list');el.querySelector('.more')?.remove();const end=Math.min(visibleItems.length,page+75);
