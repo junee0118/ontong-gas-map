@@ -263,7 +263,7 @@ function showPlace(m,pan){chosen=m;if(pan&&m.x!==null){center=[m.x,m.y];zoom=17}
   const placeId=naverPlaceByRoad[stationRoad(m.addr)];
   if(placeId){
     const link=node('a','네이버지도에서 보기 ↗');
-    link.href='https://m.place.naver.com/place/'+placeId+'/home';
+    link.href='https://map.naver.com/p/entry/place/'+placeId;
     link.target='_blank';link.rel='noopener';
     if(p.lastElementChild?.tagName==='A')p.append(document.createTextNode(' · '));
     p.append(link);
