@@ -45,9 +45,6 @@ function fuelText(record) {
 
 function writeFuel(box, record) {
   box.replaceChildren(node('b',fuelText(record)));
-  if (!record?.checked) return;
-  const when = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(record.checked));
-  box.append(node('small',(record.daily?'오피넷 일간 자료':'오일나우 조회')+' · '+when+(record.failed?' · 갱신 지연':'')));
 }
 
 function fuelLine(m) {

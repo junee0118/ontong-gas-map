@@ -201,7 +201,6 @@ function updateVisibleList(){
  const halfX=map.clientWidth/(2*world()),halfY=map.clientHeight/(2*world());
  visibleItems=results.filter(m=>m.x!==null&&Math.abs(m.x-center[0])<=halfX&&Math.abs(m.y-center[1])<=halfY);
  $('summary').textContent='현 지도 '+number.format(visibleItems.length)+'곳';
- $('mapped').textContent='대략 위치 '+number.format(visibleItems.reduce((n,m)=>n+Boolean(m.estimate),0))+'곳 포함';
  $('list').replaceChildren();$('list').scrollTop=0;page=0;
  if(visibleItems.length)appendPage();else{
    const msg='현재 범위에 캐시백 지급으로 확인된 주유소가 없어요.';
@@ -230,6 +229,9 @@ async function load(){try{
  items=data.rows.filter(r=>r[2]==='주유소').map(([name,addr,industry,cat,lat,lon,estimate,originalName,cashback,cashGroup,cashSource,cashDate,cashOrigin,appName],id)=>{const coords=typeof lat==='number'&&typeof lon==='number'&&lat>36.1&&lat<36.6&&lon>127.1&&lon<127.7;return {id,name,cashGroup,cashSource,cashDate,cashOrigin,appName,cash:cashSource==='app'&&(cashback==='yes'||cashback==='no')?cashback:'unknown',originalName,addr,industry,estimate,cat:cat||'기타',district:(addr||'').match(/(?:^|\s)(대덕구|유성구|서구|중구|동구)(?=\s|$)/)?.[1],search:[name,originalName,appName,addr,industry,cat].join(' ').toLowerCase(),x:coords?xOf(lon):null,y:coords?yOf(lat):null}});
  const fuelResponse=await fetch('fuel.json',{cache:'no-cache'});if(!fuelResponse.ok)throw Error(fuelResponse.status);
  items=applyFuelCatalog(items,await fuelResponse.json());
+ const checked=items.filter(m=>m.cash==='yes').map(m=>Date.parse(fuelStations[m.fuelId]?.checked)).filter(Number.isFinite);
+ const date=checked.length?new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'numeric',day:'numeric'}).format(Math.max(...checked)):'미확인';
+ $('fuelDate').textContent='기름값 확인일 · '+date;
  loadState='ready';filter()
  }catch{loadState='error';$('summary').textContent='가맹점 자료를 불러오지 못했어요.';const b=node('button','다시 시도','more');b.onclick=()=>{b.remove();load()};$('list').append(b)}}
 load();
