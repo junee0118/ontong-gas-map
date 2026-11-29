@@ -189,9 +189,9 @@ let visibleItems=[];
 function appendPage(){const el=$('list');el.querySelector('.more')?.remove();const end=Math.min(visibleItems.length,page+75);
  for(;page<end;page++){const m=visibleItems[page],b=node('button','','item');b.id='m-'+m.id;b.append(node('span','캐시백 '+cashStates[m.cash].label,'cash-tag '+m.cash),node('small',(m.industry||m.cat)+(m.estimate?' · 대략 위치':'')),node('strong',m.name),node('span',m.addr));if(m.cat==='주유소')b.append(fuelLine(m));b.onclick=()=>showPlace(m,true);el.append(b)}
  if(page<visibleItems.length){const b=node('button','더 보기','more');b.onclick=appendPage;el.append(b)}}
-function filter(){if(loadState!=='ready')return;const q=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean),d=$('district').value;
+function filter(){if(loadState!=='ready')return;const q=$('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const groups=new Set();
- const matching=items.filter(m=>m.cash==='yes'&&(!d||m.district===d)&&q.every(t=>m.search.includes(t)));
+ const matching=items.filter(m=>m.cash==='yes'&&q.every(t=>m.search.includes(t)));
  // The app may show one store for several registrations at the same address.
  results=matching.filter(m=>{if(!m.cashGroup)return true;if(groups.has(m.cashGroup))return false;groups.add(m.cashGroup);return true});dismiss();updateVisibleList();requestDraw()}
 function updateVisibleList(){
@@ -213,27 +213,21 @@ function fitResults(){
   const sx=Math.max(120,map.clientWidth-70)/Math.max(maxX-minX,.000001),sy=Math.max(80,map.clientHeight-70)/Math.max(maxY-minY,.000001);
   zoom=clamp(Math.floor(Math.log2(Math.min(sx,sy)/256)),10,17);center=[(minX+maxX)/2,(minY+maxY)/2];bound();requestDraw();
 }
-function updateFuelNote(){
-  $('cashNote').textContent='지도 가격은 '+selectedFuel+' 1L 기준 · 묶음은 확인된 최저가';
-}
 const fuelButtons=$('fuelSwitch').querySelectorAll('button');
 for(const button of fuelButtons) button.onclick=()=>{
   selectedFuel=button.textContent;
   for(const option of fuelButtons) option.setAttribute('aria-pressed',String(option===button));
-  updateFuelNote();
   for(const box of document.querySelectorAll('.fuel-line')) writeFuel(box,fuelStations[box.dataset.fuelId]);
   requestDraw();
 };
 $('query').oninput=filter;
 $('query').onkeydown=e=>{if(e.key==='Enter'){fitResults();e.target.blur()}};
-$('district').onchange=()=>{filter();if($('district').value)fitResults();else resetView()};
 new ResizeObserver(requestDraw).observe(map);resetView();
 async function load(){try{
  const response=await fetch('gas-merchants.json');if(!response.ok)throw Error(response.status);const data=await response.json();
  items=data.rows.filter(r=>r[2]==='주유소').map(([name,addr,industry,cat,lat,lon,estimate,originalName,cashback,cashGroup,cashSource,cashDate,cashOrigin,appName],id)=>{const coords=typeof lat==='number'&&typeof lon==='number'&&lat>36.1&&lat<36.6&&lon>127.1&&lon<127.7;return {id,name,cashGroup,cashSource,cashDate,cashOrigin,appName,cash:cashSource==='app'&&(cashback==='yes'||cashback==='no')?cashback:'unknown',originalName,addr,industry,estimate,cat:cat||'기타',district:(addr||'').match(/(?:^|\s)(대덕구|유성구|서구|중구|동구)(?=\s|$)/)?.[1],search:[name,originalName,appName,addr,industry,cat].join(' ').toLowerCase(),x:coords?xOf(lon):null,y:coords?yOf(lat):null}});
  const fuelResponse=await fetch('fuel.json',{cache:'no-cache'});if(!fuelResponse.ok)throw Error(fuelResponse.status);
  items=applyFuelCatalog(items,await fuelResponse.json());
- updateFuelNote();$('cashNote').hidden=false;
- $('asof').textContent=data.date?data.date+' 기준':'';if(typeof data.source==='string'&&/^https?:\/\//.test(data.source))$('source').href=data.source;loadState='ready';filter()
+ loadState='ready';filter()
  }catch{loadState='error';$('summary').textContent='가맹점 자료를 불러오지 못했어요.';const b=node('button','다시 시도','more');b.onclick=()=>{b.remove();load()};$('list').append(b)}}
 load();

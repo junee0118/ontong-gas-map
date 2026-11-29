@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#163f3a"><title>온통대전 주유소 지도</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css"><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script><link rel="stylesheet" href="styles.css"></head><body>
 <header><h1><img class="ontong-logo" src="ontong-logo.webp" alt="온통대전"> 주유소 지도</h1></header>
 <main><aside><section class="filters"><label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" placeholder="주유소 이름, 주소 검색" aria-label="주유소 이름, 주소 검색"></label>
-<div class="filterhead"><h2>주유소</h2><select id="district" aria-label="자치구"><option value="">대전 전체</option><option>서구</option><option>유성구</option><option>중구</option><option>동구</option><option>대덕구</option></select></div></section>
+<div class="filterhead"><h2>주유소</h2></div></section>
 <section class="results"><div class="summary"><h2 id="summary" aria-live="polite">불러오는 중…</h2><small id="mapped"></small></div><div id="list"></div></section>
-<div id="cashNote" hidden></div>
-<footer><a id="source" href="https://www.data.go.kr/data/15178402/fileData.do" target="_blank" rel="noopener">가맹점 자료 ↗</a> <span id="asof"></span> · <a href="https://huggingface.co/datasets/ginipick/market" target="_blank" rel="noopener">주소 좌표 ↗</a></footer></aside>
+
+<footer>가맹점 확인일 · 2026. 11. 29.</footer></aside>
 <section id="map" tabindex="0" aria-label="대전 주유소 지도. 방향키로 이동하고 더하기와 빼기 키로 확대하거나 축소합니다."><div id="tiles"></div><canvas id="pins"></canvas><div id="fuelSwitch" class="fuel-switch" role="group" aria-label="표시할 유종"><button type="button" aria-pressed="true">휘발유</button><button type="button" aria-pressed="false">경유</button></div><div id="groupHint" hidden></div><div id="mapButtons"><button id="home" title="대전 전체 보기" aria-label="대전 전체 보기">⌂</button><button id="plus" aria-label="지도 확대">＋</button><button id="minus" aria-label="지도 축소">−</button></div><div id="popup" hidden></div><div id="tileMsg" hidden>배경 지도를 불러오지 못했어요.</div><div class="attrib"><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></section></main>
 <script src="fuel.js" defer></script><script src="app.js" defer></script></body></html>
