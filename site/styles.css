@@ -24,3 +24,12 @@ header{background:#fff;color:#193831;border-bottom:1px solid #dce4df}header h1{d
 .fuel-switch button{border:0;background:transparent;color:#344c45;border-radius:7px;padding:7px 13px;font-size:14px;line-height:1.25;font-family:inherit;font-weight:600;cursor:pointer}
 .fuel-switch button[aria-pressed=true]{background:#186549;color:white}
 @media(max-width:700px){.fuel-switch{top:8px;right:48px}}
+
+#mapText{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#mapText span{position:absolute;display:grid;place-items:center;white-space:nowrap;font:700 13px/1 system-ui,sans-serif}
+.price-label{background:white;color:#153f31;border:1px solid #a1b9aa;border-radius:6px}
+.cluster-count{color:white}
+@media(max-width:700px),(pointer:coarse) and (max-height:550px){
+  main{display:grid;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto}
+  aside{display:contents}.filters{grid-row:1}.results{display:none}#map{grid-row:2}footer{grid-row:3}
+}

@@ -63,6 +63,7 @@ function drawPins(){
   const dpr=screenPixelRatio();
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px'}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const textLayer=document.createDocumentFragment();
   drawn=[];
   for(const group of clusters(Math.floor(level+1e-8))){
     const x=group.x*s-left,y=group.y*s-top;
@@ -84,9 +85,10 @@ function drawPins(){
         ctx.strokeStyle=cashStates[k].color;ctx.lineWidth=5;ctx.stroke();angle=end;
       }
     }
-    if(n>1){ctx.fillStyle='white';ctx.font='600 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n>=1000?(n/1000).toFixed(1)+'k':String(n),g.x,g.y)}
+    if(n>1) placeMapText(textLayer,'cluster-count',String(n),x-g.r,y-g.r,2*g.r,2*g.r);
   }
-  drawFuelLabels(w,h);
+  drawFuelLabels(w,h,textLayer);
+  $('mapText').replaceChildren(textLayer);
   if(chosen?.x!=null){
     const x=chosen.x*s-left,y=chosen.y*s-top;
     ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);ctx.fillStyle=cashStates[chosen.cash].color;ctx.fill();
@@ -94,22 +96,26 @@ function drawPins(){
     ctx.strokeStyle='#173d34';ctx.stroke();
   }
 }
-function drawFuelLabels(w,h){
+function placeMapText(layer,cls,text,x,y,w,h){
+  const label=node('span',text,cls);
+  Object.assign(label.style,{left:Math.round(x)+'px',top:Math.round(y)+'px',width:Math.ceil(w)+'px',height:Math.ceil(h)+'px'});
+  layer.append(label);
+}
+function drawFuelLabels(w,h,textLayer){
   const boxes=drawn.map(g=>({x:g.x-g.r,y:g.y-g.r,w:2*g.r,h:2*g.r}));
   const labels=drawn.map(g=>{
     const prices=g.items.map(m=>fuelStations[m.fuelId]).filter(r=>r && Date.now()-Date.parse(r.checked)<48*3600000)
       .map(r=>r.prices?.[selectedFuel]).filter(p=>Number.isFinite(p)&&p>0);
     return {g,price:Math.min(...prices)};
   }).filter(l=>Number.isFinite(l.price)).sort((a,b)=>a.price-b.price);
-  ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
   for(const {g,price} of labels){
     const text=(g.items.length>1?'최저 ':'')+number.format(price)+'원';
-    const width=Math.ceil(ctx.measureText(text).width)+12,height=21;
+    const width=Math.ceil(ctx.measureText(text).width)+16,height=24;
     for(const [x,y] of [[g.x-width/2,g.y-g.r-height-2],[g.x-width/2,g.y+g.r+2],[g.x+g.r+2,g.y-height/2],[g.x-g.r-width-2,g.y-height/2]]){
       if(x<0||y<0||x+width>w||y+height>h||boxes.some(b=>x<b.x+b.w+1 && x+width+1>b.x && y<b.y+b.h+1 && y+height+1>b.y))continue;
       g.label={x,y,w:width,h:height};boxes.push(g.label);
-      ctx.beginPath();ctx.roundRect(x,y,width,height,6);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#9ab6a8';ctx.lineWidth=1;ctx.stroke();
-      ctx.fillStyle='#154932';ctx.fillText(text,x+width/2,y+height/2);break;
+      placeMapText(textLayer,'price-label',text,x,y,width,height);break;
     }
   }
 }
