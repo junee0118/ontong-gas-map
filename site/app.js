@@ -13,10 +13,11 @@ const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
 const xOf = lon => (lon+180)/360;
 const yOf = lat => (1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2;
 let center=[xOf(home[1]),yOf(home[0])], zoom=12, items=[], results=[], chosen=null, drawn=[], page=0, pending=false, loadState='loading';
+const screenPixelRatio = () => window.devicePixelRatio || 1;
 let baseMap;
 function initializeBaseMap(){
   try {
-    baseMap=new maplibregl.Map({container:'tiles',style:'https://tiles.openfreemap.org/styles/liberty',center:[home[1],home[0]],zoom:11,interactive:false,attributionControl:false,renderWorldCopies:false,canvasContextAttributes:{antialias:false}});
+    baseMap=new maplibregl.Map({container:'tiles',style:'https://tiles.openfreemap.org/styles/liberty',center:[home[1],home[0]],zoom:11,interactive:false,attributionControl:false,renderWorldCopies:false,pixelRatio:screenPixelRatio(),canvasContextAttributes:{antialias:true}});
     baseMap.on('render', drawPins);
     baseMap.on('error',()=>{$('tileMsg').hidden=false});
     baseMap.on('idle',()=>{if(baseMap.areTilesLoaded()&&baseMap.queryRenderedFeatures().length)$('tileMsg').hidden=true});
@@ -59,7 +60,7 @@ function drawPins(){
   const s=256*2**level;
   const left=(camera?xOf(camera.lng):center[0])*s-w/2;
   const top=(camera?yOf(camera.lat):center[1])*s-h/2;
-  const dpr=Math.min(devicePixelRatio||1,2);
+  const dpr=screenPixelRatio();
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px'}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   drawn=[];
@@ -115,7 +116,8 @@ function drawFuelLabels(w,h){
 function onMap(x,y){return [center[0]+(x-map.clientWidth/2)/world(),center[1]+(y-map.clientHeight/2)/world()]}
 function bound(){center=[clamp(center[0],xOf(127.18),xOf(127.57)),clamp(center[1],yOf(36.51),yOf(36.18))]}
 function setZoom(next,x=map.clientWidth/2,y=map.clientHeight/2){const anchor=onMap(x,y);zoom=clamp(next,10,19);center=[anchor[0]-(x-map.clientWidth/2)/world(),anchor[1]-(y-map.clientHeight/2)/world()];bound();requestDraw()}
-function resetView(){center=[xOf(home[1]),yOf(home[0])];zoom=map.clientWidth<550||map.clientHeight<420?11:12;requestDraw()}
+function resetView(){center=[xOf(home[1]),yOf(home[0])];const compact=map.clientWidth<550||map.clientHeight<420;
+  zoom=(compact?11:12)+(window.matchMedia('(max-width:700px), (pointer:coarse) and (max-height:550px)').matches?1:0);requestDraw()}
 $('home').onclick=resetView;$('plus').onclick=()=>setZoom(zoom+1);$('minus').onclick=()=>setZoom(zoom-1);
 map.onkeydown=e=>{if(e.target!==map)return;
   if(e.key==='+'||e.key==='=')setZoom(zoom+1);else if(e.key==='-')setZoom(zoom-1);else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){center[0]+=((e.key==='ArrowRight')-(e.key==='ArrowLeft'))*80/world();center[1]+=((e.key==='ArrowDown')-(e.key==='ArrowUp'))*80/world();bound();requestDraw()}else return;e.preventDefault()};
