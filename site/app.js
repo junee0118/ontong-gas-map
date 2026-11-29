@@ -181,13 +181,11 @@ function showPlace(m,pan){chosen=m;if(pan&&m.x!==null){center=[m.x,m.y];zoom=17}
   document.querySelector('.item.chosen')?.classList.remove('chosen');$('m-'+m.id)?.classList.add('chosen');
   const p=popup();p.append(node('span','캐시백 '+cashStates[m.cash].label,'cash-tag '+m.cash),node('small',m.industry||m.cat),node('strong',m.name),node('p',m.addr));if(m.originalName)p.append(node('p','결제 가맹점명 · '+m.originalName));if(m.estimate)p.append(node('p','대략 위치 · '+m.estimate));if(m.x===null)p.append(node('p','위치 좌표 미확인'));
   if(m.cashSource==='app'){
-    p.append(node('p','온통대전 앱 가맹점 찾기 · '+(m.cash==='yes'?'캐시백 제공':'캐시백 미제공')+(m.cashDate?' · '+m.cashDate+' 확인':'')));
     if(m.appName)p.append(node('p','앱 상호명 · '+m.appName));
     if(m.cashOrigin==='app-only')p.append(node('p','앱 가맹점 목록에서 추가한 업소'));
   }
   if(m.cat==='주유소'){
     p.append(fuelLine(m));
-    if(m.aliases?.length)p.append(node('p','캐시백 제공 등록명 · '+m.aliases.join(', ')));
     const station=fuelStations[m.fuelId];
     if(station){const ref=node('a','오일나우 유가 확인 ↗');ref.href='https://www.oilnow.co.kr'+station.path;ref.target='_blank';ref.rel='noopener';p.append(ref,document.createTextNode(' · '));}
   }
